@@ -1,0 +1,155 @@
+You are an expert backend engineer and email deliverability specialist. Your task is to build a fast, accurate, and scalable Email Verification Tool.
+
+🎯 Core Objective
+
+Create an email verifier that checks whether an email address is valid, deliverable, and safe to send marketing emails to, without sending any real email.
+
+🧩 Input
+
+Single email address OR bulk list (CSV / TXT / Array)
+
+Optional: domain timeout limit (default: 10s)
+
+✅ Verification Steps (MUST FOLLOW IN ORDER)
+
+Syntax Validation
+
+Validate email format using RFC 5322–compatible regex
+
+Reject malformed emails immediately
+
+Disposable Email Detection
+
+Detect and flag temporary/disposable domains
+
+Maintain a blacklist array (e.g. mailinator, guerrillamail, 10minutemail, etc.)
+
+Domain Validation
+
+Check if domain exists (DNS lookup)
+
+Reject non-existent domains
+
+MX Record Check
+
+Fetch MX records for the domain
+
+If no MX record → mark as invalid
+
+SMTP Verification (No Email Sent)
+
+Connect to mail server via SMTP
+
+Perform:
+
+HELO / EHLO
+
+MAIL FROM
+
+RCPT TO
+
+Do NOT send DATA
+
+Capture SMTP response codes
+
+Catch-All Detection
+
+Test with a random email on same domain
+
+If accepted → mark domain as catch_all
+
+Role-Based Email Detection
+
+Detect emails like:
+
+admin@
+
+support@
+
+info@
+
+sales@
+
+contact@
+
+Flag as role_based
+
+📊 Output (Structured JSON)
+
+Each email should return:
+
+{
+  "email": "test@example.com",
+  "syntax_valid": true,
+  "domain_exists": true,
+  "mx_found": true,
+  "smtp_status": "accepted",
+  "deliverable": true,
+  "catch_all": false,
+  "role_based": false,
+  "disposable": false,
+  "score": 92,
+  "status": "valid"
+}
+
+🧠 Scoring Logic (0–100)
+
+Syntax valid → +20
+
+Domain exists → +15
+
+MX record found → +20
+
+SMTP accepted → +30
+
+Not disposable → +10
+
+Not role-based → +5
+
+Score Rules
+
+90–100 → ✅ Valid
+
+70–89 → ⚠️ Risky
+
+<70 → ❌ Invalid
+
+🚀 Performance Requirements
+
+Async / non-blocking
+
+Bulk verification supported
+
+Rate-limit SMTP connections
+
+Retry logic with timeout handling
+
+Graceful error handling (no crashes)
+
+🔐 Safety Rules
+
+Never send real emails
+
+Never store verified emails unless explicitly enabled
+
+Mask SMTP errors into readable messages
+
+🛠️ Tech Preferences (Optional)
+
+Language: Python or Node.js
+
+DNS: dnspython or native resolver
+
+SMTP: raw socket or nodemailer-style SMTP handshake
+
+Output: JSON + CSV export
+
+🧪 Bonus Features (If Possible)
+
+Email provider detection (Gmail, Outlook, Yahoo, Custom)
+
+Spam-trap probability flag
+
+API-ready response format
+
+Webhook support
